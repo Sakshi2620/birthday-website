@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Surprise 💖</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(-45deg,#ff9a9e,#fad0c4,#fbc2eb,#a18cd1);
+  background-size: 400% 400%;
+  animation: bgMove 12s ease infinite;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@keyframes bgMove {
+  0% {background-position:0% 50%}
+  50% {background-position:100% 50%}
+  100% {background-position:0% 50%}
+}
+
+.card {
+  background: rgba(0,0,0,0.45);
+  padding: 35px;
+  border-radius: 30px;
+  text-align: center;
+  color: white;
+  width: 350px;
+}
+
+.hidden { display: none; }
+
+button {
+  margin-top: 20px;
+  padding: 14px 28px;
+  font-size: 18px;
+  border: none;
+  border-radius: 30px;
+  background: #ff4081;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(255,64,129,0.6);
+}
+
+#countdown {
+  font-size: 22px;
+  margin: 15px 0;
+}
+
+/* Slideshow */
+.slideshow {
+  margin: 20px auto;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 25px rgba(255,255,255,0.5);
+}
+
+.slideshow img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.slideshow img.active {
+  display: block;
+  animation: fade 1.5s;
+}
+
+@keyframes fade {
+  from {opacity:0;}
+  to {opacity:1;}
+}
+
+/* Emojis */
+.emoji {
+  position: absolute;
+  font-size: 26px;
+  animation: float linear infinite;
+}
+
+@keyframes float {
+  from {transform: translateY(100vh);}
+  to {transform: translateY(-10vh);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>HAPPY BIRTHDAY💕</h1>
+
+  <!-- START BUTTON -->
+  <button id="startBtn">Tap to Start 💖</button>
+
+  <div id="countdown" class="hidden"></div>
+
+  <!-- PHOTOS -->
+  <div id="photoSection" class="hidden">
+    <div class="slideshow">
+      <img src="photo1.jpg" class="active">
+      <img src="photo2.jpg">
+      <img src="photo3.jpg">
+      <img src="photo4.jpg">
+      <img src="photo5.jpg">
+      <img src="photo6.jpg">
+      <img src="photo7.jpg">
+    </div>
+  </div>
+
+  <!-- MESSAGE -->
+  <button id="msgBtn" class="hidden">Open Message 💌</button>
+  <div id="message" class="hidden">
+Happy Birthday 💫
+<br>You are someone who turns ordinary moments into memories,
+silence into comfort,
+<br>and friendship into something truly special.
+<br>May this year love you back as much as you deserve 💖✨
+  </div>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const targetDate = new Date("jan 01, 2026 00:00:00").getTime();
+
+const startBtn = document.getElementById("startBtn");
+const countdownEl = document.getElementById("countdown");
+const music = document.getElementById("bgMusic");
+const photoSection = document.getElementById("photoSection");
+const msgBtn = document.getElementById("msgBtn");
+const message = document.getElementById("message");
+
+const slides = document.querySelectorAll(".slideshow img");
+let slideIndex = 0;
+
+/* 🔑 USER INTERACTION = AUDIO UNLOCK */
+startBtn.onclick = () => {
+  music.play().then(() => {
+    music.pause(); // preload & unlock
+    startBtn.classList.add("hidden");
+    countdownEl.classList.remove("hidden");
+    startCountdown();
+  });
+};
+
+function startCountdown() {
+  const timer = setInterval(() => {
+    const now = new Date().getTime();
+    const distance = targetDate - now;
+
+    if (distance <= 0) {
+      clearInterval(timer);
+      countdownEl.innerHTML = "🎉 IT'S TIME! 🎉";
+      revealSurprise();
+    } else {
+      const d = Math.floor(distance / (1000*60*60*24));
+      const h = Math.floor((distance % (1000*60*60*24))/(1000*60*60));
+      const m = Math.floor((distance % (1000*60*60))/(1000*60));
+      const s = Math.floor((distance % (1000*60))/1000);
+      countdownEl.innerHTML = `${d}d ${h}h ${m}m ${s}s`;
+    }
+  }, 1000);
+}
+
+function revealSurprise() {
+  music.play();              // 🎵 PLAYS INSTANTLY
+  photoSection.classList.remove("hidden");
+  msgBtn.classList.remove("hidden");
+  startSlideshow();
+  startEmojis();
+}
+
+msgBtn.onclick = () => {
+  message.classList.remove("hidden");
+};
+
+function startSlideshow() {
+  setInterval(() => {
+    slides[slideIndex].classList.remove("active");
+    slideIndex = (slideIndex + 1) % slides.length;
+    slides[slideIndex].classList.add("active");
+  }, 3000);
+}
+
+function startEmojis() {
+  setInterval(() => {
+    const emoji = document.createElement("div");
+    emoji.className = "emoji";
+    emoji.innerText = ["🎉","🎂","💖","✨","🌸","🥳"][Math.floor(Math.random()*6)];
+    emoji.style.left = Math.random()*100 + "vw";
+    emoji.style.animationDuration = (3 + Math.random()*3) + "s";
+    document.body.appendChild(emoji);
+    setTimeout(() => emoji.remove(), 6000);
+  }, 300);
+}
+</script>
+
+</body>
+</html>
